@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { -webkit-tap-highlight-color: transparent; }
+body { @apply bg-cream text-stone-900 antialiased; font-size: 17px; }
+input, select, textarea, button { font-size: 17px; }
+/* hide number spinners - users type amounts */
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; }
+.tabular { font-variant-numeric: tabular-nums; }
+.pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }

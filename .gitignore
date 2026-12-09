@@ -1,0 +1,15 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/*.db
+backend/.env
+# Node
+frontend/node_modules/
+frontend/.next/
+# Misc
+backups/
+.DS_Store
+# Local tooling
+.claude/

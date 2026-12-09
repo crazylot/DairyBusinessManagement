@@ -1,0 +1,24 @@
+# Render Blueprint for the FastAPI backend (database lives on Supabase).
+services:
+  - type: web
+    name: dairy-billing-api
+    runtime: docker
+    rootDir: backend
+    region: singapore
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false          # paste Supabase connection string in the Render dashboard
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false          # e.g. https://your-app.vercel.app
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false          # set once; change the password in the app afterwards
+      - key: TIMEZONE
+        value: Asia/Kolkata
