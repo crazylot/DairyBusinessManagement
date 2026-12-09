@@ -81,6 +81,8 @@ export function CustomerForm({ open, onClose, onSaved, initialName = "", custome
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [opening, setOpening] = useState("");
+  const [notes, setNotes] = useState("");
+  const [active, setActive] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -90,6 +92,8 @@ export function CustomerForm({ open, onClose, onSaved, initialName = "", custome
     setPhone(customer?.phone ?? "");
     setAddress(customer?.address ?? "");
     setOpening("");
+    setNotes(customer?.notes ?? "");
+    setActive(customer?.is_active ?? true);
     setError(null);
   }, [open, customer, initialName]);
 
@@ -98,7 +102,7 @@ export function CustomerForm({ open, onClose, onSaved, initialName = "", custome
     setSaving(true);
     setError(null);
     try {
-      const body = { name, phone: phone || null, address: address || null, is_active: customer?.is_active ?? true, notes: customer?.notes ?? null };
+      const body = { name, phone: phone || null, address: address || null, is_active: active, notes: notes.trim() || null };
       const c = customer
         ? await api.put<Customer>(`/api/customers/${customer.id}`, body)
         : await api.post<Customer>("/api/customers", { ...body, opening_balance: opening || "0" });
@@ -116,6 +120,15 @@ export function CustomerForm({ open, onClose, onSaved, initialName = "", custome
         <Field label="Name / नाम *"><Input value={name} onChange={(e) => setName(e.target.value)} required autoFocus /></Field>
         <Field label="Phone (WhatsApp) / फ़ोन"><Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98xxxxxxxx" /></Field>
         <Field label="Address / पता"><Input value={address} onChange={(e) => setAddress(e.target.value)} /></Field>
+        <Field label="Notes / नोट" hint="e.g. pays every Sunday, delivery time">
+          <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </Field>
+        {customer && (
+          <label className="flex items-start gap-3 rounded-xl bg-stone-50 p-3">
+            <input type="checkbox" className="mt-1 h-5 w-5 accent-brand-700" checked={active} onChange={(e) => setActive(e.target.checked)} />
+            <span><b>Active customer</b><br /><span className="text-[14px] text-stone-500">Untick to hide from search and billing. Their khata and bills stay saved.</span></span>
+          </label>
+        )}
         {!customer && (
           <Field label="Old baaki (optional) / पुराना बाकी" hint="Amount the customer already owes you. Leave empty if none.">
             <Input inputMode="decimal" value={opening} onChange={(e) => setOpening(e.target.value.replace(/[^\d.-]/g, ""))} placeholder="0" />

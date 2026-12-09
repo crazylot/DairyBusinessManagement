@@ -52,8 +52,39 @@ def dashboard(db: Session = Depends(get_db), _: User = Depends(get_current_user)
     }
 
 
+def _range(date_from: dt.date | None, date_to: dt.date | None, default_days: int = 0) -> tuple[dt.date, dt.date]:
+    date_to = date_to or today()
+    date_from = date_from or (date_to - dt.timedelta(days=default_days))
+    if date_from > date_to:
+        raise HTTPException(400, "'From' date is after 'To' date")
+    return date_from, date_to
+
+
+@router.get("/activity")
+def activity(date_from: dt.date | None = None, date_to: dt.date | None = None,
+             db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+    """Bills + Jama grouped by day. Defaults to today."""
+    a, b = _range(date_from, date_to)
+    try:
+        return reports.activity(db, a, b)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.get("/reports/summary")
+def report_summary(date_from: dt.date | None = None, date_to: dt.date | None = None,
+                   db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+    """Sales for the period + pending and advance balances (as of now), kept separate."""
+    a, b = _range(date_from, date_to, default_days=29)
+    try:
+        return reports.summary_report(db, a, b)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @router.get("/reports/{kind}")
-def report(kind: Literal["sales", "customer-sales", "customer-outstanding", "product-sales", "payments"],
+def report(kind: Literal["sales", "customer-sales", "customer-outstanding", "customer-advance", "product-sales",
+                         "payments"],
            date_from: dt.date | None = None, date_to: dt.date | None = None,
            group: Literal["day", "week", "month"] = "day", format: Literal["json", "csv", "xlsx"] = "json",
            db: Session = Depends(get_db), _: User = Depends(get_current_user)):

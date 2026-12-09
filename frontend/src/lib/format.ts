@@ -78,3 +78,19 @@ export function waLink(phone: string | null | undefined, text: string): string {
   if (digits.length === 10) digits = "91" + digits;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
+
+/** Server timestamps may arrive without a zone (SQLite stores UTC): treat those as UTC. */
+export function fmtTime(ts: string | null | undefined): string {
+  if (!ts) return "";
+  const s = /[zZ]|[+-]\d\d:?\d\d$/.test(ts) ? ts : ts + "Z";
+  return new Date(s).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+}
+
+export function dayLabel(iso: string): string {
+  const t = todayISO();
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yISO = new Date(y.getTime() - y.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const d = new Date(iso + "T00:00:00");
+  const base = d.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short" });
+  return iso === t ? `Today · ${base}` : iso === yISO ? `Yesterday · ${base}` : base;
+}

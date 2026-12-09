@@ -40,14 +40,18 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-bold">{c.name}</h1>
-            <div className="text-stone-500">{c.phone || "No phone"}{c.address ? ` · ${c.address}` : ""}</div>
             {!c.is_active && <Badge tone="red" className="mt-1">Deactivated</Badge>}
           </div>
-          <Button variant="ghost" size="icon" aria-label="Edit customer" onClick={() => setEditing(true)}><Pencil className="h-5 w-5" /></Button>
+          <Button variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil className="h-4 w-4" /> Edit details</Button>
         </div>
-        <div className={cn("mt-4 rounded-xl p-4 text-center", bal > 0 ? "bg-red-50" : "bg-brand-50")}>
+        <dl className="mt-3 grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1 rounded-xl bg-stone-50 p-3 text-[15px]">
+          <dt className="text-stone-500">Phone</dt><dd>{c.phone || <span className="text-stone-400">Not added</span>}</dd>
+          <dt className="text-stone-500">Address</dt><dd>{c.address || <span className="text-stone-400">Not added</span>}</dd>
+          <dt className="text-stone-500">Notes</dt><dd>{c.notes || <span className="text-stone-400">—</span>}</dd>
+        </dl>
+        <div className={cn("mt-4 rounded-xl p-4 text-center", bal > 0 ? "bg-red-50" : bal < 0 ? "bg-sky-50" : "bg-brand-50")}>
           <div className="text-sm font-medium text-stone-600">{bal > 0 ? "Baaki / बाकी" : bal < 0 ? "Advance / अग्रिम" : "All clear / हिसाब साफ़"}</div>
-          <div className={cn("tabular text-4xl font-bold", bal > 0 ? "text-red-700" : "text-brand-700")}>{inr(Math.abs(bal))}</div>
+          <div className={cn("tabular text-4xl font-bold", bal > 0 ? "text-red-700" : bal < 0 ? "text-sky-800" : "text-brand-700")}>{inr(Math.abs(bal))}</div>
           <div className="tabular mt-1 text-sm text-stone-500">Total bills {inr(c.total_purchases)} · Total jama {inr(c.total_payments)}</div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -89,28 +93,10 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
       </section>
 
       <CustomerForm open={editing} onClose={() => setEditing(false)} customer={c} onSaved={() => { setEditing(false); reload(); }} />
-      <DeactivateToggle customer={c} onDone={reload} />
       <PaymentSheet open={paying} onClose={() => setPaying(false)} customer={c} onSaved={() => { setPaying(false); reload(); }} />
       <RatesSheet open={rates} onClose={() => setRates(false)} customerId={c.id} />
       <VoidSheet row={voidRow} onClose={() => setVoidRow(null)} onDone={() => { setVoidRow(null); reload(); }} />
     </div>
-  );
-}
-
-function DeactivateToggle({ customer, onDone }: { customer: Customer; onDone: () => void }) {
-  const [busy, setBusy] = useState(false);
-  async function toggle() {
-    if (customer.is_active && !confirm(`Deactivate ${customer.name}? Their records stay safe; they just won't show in search.`)) return;
-    setBusy(true);
-    try {
-      await api.put(`/api/customers/${customer.id}`, { name: customer.name, phone: customer.phone, address: customer.address, notes: customer.notes, is_active: !customer.is_active });
-      onDone();
-    } finally { setBusy(false); }
-  }
-  return (
-    <Button variant="ghost" size="sm" className="w-full text-stone-500" loading={busy} onClick={toggle}>
-      {customer.is_active ? "Deactivate customer" : "Re-activate customer"}
-    </Button>
   );
 }
 
